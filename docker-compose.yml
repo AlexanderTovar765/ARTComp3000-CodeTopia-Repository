@@ -1,0 +1,24 @@
+# A small production setup: Classtopia behind Caddy, which gets and renews a free https certificate automatically.
+# 1. Point your domain's DNS at this machine. 2. Put the domain in Caddyfile. 3. docker compose up -d
+services:
+  classtopia:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - classtopia-data:/data
+    expose:
+      - "3000"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - classtopia
+volumes:
+  classtopia-data:
+  caddy-data:

@@ -1,80 +1,32 @@
-# Codetopia
+# Classtopia
 
-A pixel-art RPG that teaches programming by making you **type the spells**. Every attack, ward and potion is real code. You write it correctly to cast it, and the game shows what the code does. Built for COMP3000 (University of Plymouth).
+Classtopia is a gamified education platform for teaching coding in classrooms. It reuses the game engine from **Codetopia** (kept frozen as a separate project, baseline `codetopia-baseline-2026-12-01.zip`) and adds accounts, classes, assignments and teacher tools.
 
-Currently playable:
+| Folder | What it is |
+|---|---|
+| `client/` | The game, a copy of the Codetopia engine with a network layer added (`client/js/net/api.js`). |
+| `server/` | Node + Express + SQLite server: accounts, sessions, save sync. |
+| `docs/` | Design, decisions and report notes. |
+| `tests/` | Browser end-to-end tests (Playwright). Server unit tests are in `server/tests/`. |
 
-| Track | Levels | Final boss | How it unlocks |
-|-------|--------|-----------|----------------|
-| HTML  | 10 | Markup Titan | Open from the start |
-| C++   | 10 | Pointer Wraith | Defeat the Markup Titan (or use Admin mode) |
-| JavaScript | 10 | Callback Hydra | Defeat the Pointer Wraith (or use Admin mode). Levels climb a spiral inside the keep, and level 10 shows a live page |
-| Python | not built yet | Pythona | Admin mode gives a boss-arena test fight |
-
-## Running it
-
-No build step and no dependencies. Open `index.html` in a browser, or serve the folder:
+## Run it
 
 ```
-python3 -m http.server 8000     # then visit http://localhost:8000
+cd server
+npm install
+npm start            # http://localhost:3000 serves the game and the API together
+npm test             # 46 API tests (accounts, recovery, save sync, classes)
 ```
 
-It also works on GitHub Pages (Settings > Pages > deploy from the main branch, root folder).
+**Offline demo build:** `python3 tools/build_single.py classtopia/client classtopia-offline.html` makes one HTML file. Opened from disk it runs a demo server inside the browser (`client/js/net/demo.js`, data in localStorage), so every online feature (accounts, teacher role, sync, and later classes and assignments) can be tried without the real server. Each new server feature gets a matching demo implementation, so the offline file always shows the latest work. The demo is for demonstration only and is not secure.
 
-Progress is saved in the browser's `localStorage` under `codetopia.campaign.v1`. The save layer is isolated in `js/engine/save.js` so it can be swapped for accounts later.
+The client also still works with no server at all (open `client/index.html` through any static host, or build the single file with `tools/build_single.py`). It then uses local accounts and guest play exactly as Codetopia does.
 
-## How the game teaches
+## Milestones
 
-- **Typing practice with fading help.** New spells show the full code. As a concept is mastered the help fades (full, then tags only, then recall from memory).
-- **Spaced repetition.** Each concept has a Leitner-style box; concepts due for review come back as "Review" spells.
-- **Adaptive difficulty.** Foe damage adjusts to how many of your last 10 spells had no mistakes.
-- **Fix-the-bug spells** appear under Block, where the enemy casts broken code you must repair.
-- **Hints** explain the exact mistake you just made.
+- **M0** Design and risk: `docs/DESIGN.md`. Done.
+- **M1** Backend and accounts: done (this version). Sign up and log in as student or teacher, progress saved to the account and synced between devices, offline fallback, Account panel (change password, recovery codes, delete account, move a device-only account online), forgot password with recovery codes, deployment files (`docs/DEPLOY.md`).
+- **M2** Classes: done. Teachers make classes and get join codes (like `PLUM-4829`); students join with a code and can leave; the teacher sees the roster, resets passwords (temporary password, student must choose their own), removes students, closes joining, archives or deletes classes. Teachers land on their classes after logging in. In the offline demo, **Add sample students (demo)** fills a roster instantly.
+- **M3** Assigning existing levels: next.
 
-## Admin mode
-
-On the map, press **Admin**. Every level, every language, every boss arena and every character opens. Nothing from arena fights is saved to your campaign.
-
-## Project layout
-
-```
-index.html              markup for every screen (battle, map, spellbook, unlockables, sandbox, story, title)
-css/
-  base.css              design tokens, page layout, top bar
-  battle.css            scene, actors, action buttons, code console
-  sheets.css            map, spellbook, sandbox, unlockables
-  screens.css           opening story, title and language select
-js/                     plain scripts, loaded in this order (see index.html)
-  core/                 DOM helpers, sprite-to-SVG renderer
-  data/                 content only: sprites, character art, concepts, levels, spells (HTML and C++)
-  engine/               code analysis and hints per language, track registry, save layer
-  game/                 characters/achievements, mastery scheduling, battle state
-  battle/               spell selection, typing editor, effects, combat, level flow
-  ui/                   backdrop, HUD, sheets, title and language screens, story
-  main.js               boot
-tests/smoke_test.py     Playwright smoke test
-```
-
-Scripts are classic (non-module) so the game runs from `file://` too. They share one global scope, so keep the load order in `index.html`.
-
-## Adding a language track
-
-1. Add concepts, levels and spells in `js/data/` (copy the C++ files as a model; `cs(level, action, concepts, title, code, goal, out)` defines a C++ spell and `sp(...)` an HTML one).
-2. Add a tokenizer and a mistake-hint function in `js/engine/` (see `analysis-cpp.js`).
-3. Register it in `js/engine/tracks.js`. Progress for each track is stored separately.
-4. Add its card to the language select in `index.html` and `js/ui/title-language.js`.
-
-## Characters
-
-Unlockable characters come from public-domain works, drawn from the source text and no film or game designs. Front-view art is shown in Unlockables and a version turned 45 degrees is shown in battle. Both live in `js/data/skin-art.js`.
-
-Public-domain status here refers to the US. Notes for anyone reusing the art:
-
-- **Winnie the Pooh**: A. A. Milne's 1926 text is public domain in the US; Milne's text enters the UK public domain in 2027 and E. H. Shepard's illustrations in 2047. This sprite is an original drawing, not a copy of Shepard's art.
-- **Zorro**: the 1919 story is public domain in the US, but the character's trademarks are actively enforced. Do not publish or sell Zorro commercially.
-- **Peter Pan** has special UK protection and is deliberately not included.
-
-## Roadmap
-
-- JavaScript and Python tracks (the Callback Hydra and Pythona already exist as boss arenas)
-- Accounts and cloud saves
+See `docs/DESIGN.md` for the plan of the rest and `docs/REPORT_NOTES.md` for decisions and evidence to use in the report.

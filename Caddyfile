@@ -1,0 +1,5 @@
+# Replace classtopia.example.com with your real domain
+classtopia.example.com {
+	encode gzip
+	reverse_proxy classtopia:3000
+}
